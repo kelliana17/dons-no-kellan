@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="To Don's">
+<meta name="theme-color" content="#000">
+<title>To Don's</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--bg2:#0d0d0d;--ink:#ff2b2b;--dim:#b81d1d;--line:#3d0b0b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display:flex;flex-direction:column;align-items:center;overflow-x:clip}
+h1{font:400 40px/1.05 "DM Serif Display",Georgia,serif;margin:22px 20px 2px;text-align:center}
+.sub{color:var(--dim);margin:0 20px;text-align:center;font-size:15px}
+button,.links a{font:600 17px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg2);border:1px solid var(--line);
+  border-radius:14px;min-height:48px;padding:0 18px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+main{flex:1;width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 20px 22px}
+#status{color:var(--dim);text-align:center;min-height:24px;margin:0}
+#go{background:var(--ink);color:#000;border-color:var(--ink);width:100%;min-height:56px;font-size:19px}
+#dial{position:relative;width:min(84vw,380px);aspect-ratio:1;transition:opacity .2s}
+#dial.idle{opacity:.3}
+#dial.idle #arrow{visibility:hidden}
+#dial svg{position:absolute;inset:0;width:100%;height:100%}
+#rose,#arrow{will-change:transform}
+#togo{display:flex;align-items:center;gap:14px;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:12px 22px 12px 14px}
+#togo svg{flex:none;width:44px;height:44px}
+#dist{font:400 44px/1 "DM Serif Display",Georgia,serif;margin:0}
+#walk{color:var(--dim);font-size:15px;margin:2px 0 0}
+.links{display:flex;gap:10px;width:100%}
+.links a{flex:1}
+#gps{font-size:13px;color:var(--dim);margin:0}
+</style>
+<h1 id="title">To Don's</h1>
+<p class="sub" id="sub">Don's Club Tavern · 723 E 6th Ave, Denver</p>
+<main>
+  <p id="status">Tap below to start the compass.</p>
+  <button id="go">Point me to Don's</button>
+  <div id="dial" class="idle">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="96" fill="#0d0d0d" stroke="#3d0b0b" stroke-width="2"/>
+      <g id="rose" style="transform-origin:100px 100px">
+        <g id="ticks"></g>
+        <text x="100" y="26" text-anchor="middle" fill="#ff2b2b" font-family="Inter" font-weight="600" font-size="14">N</text>
+        <text x="178" y="105" text-anchor="middle" fill="#b81d1d" font-family="Inter" font-size="12">E</text>
+        <text x="100" y="184" text-anchor="middle" fill="#b81d1d" font-family="Inter" font-size="12">S</text>
+        <text x="22" y="105" text-anchor="middle" fill="#b81d1d" font-family="Inter" font-size="12">W</text>
+      </g>
+      <g id="arrow" style="transform-origin:100px 100px">
+        <path d="M100 30 L125 112 L100 100 L75 112 Z" fill="#ff2b2b"/>
+        <path d="M100 100 L125 112 L100 162 L75 112 Z" fill="#ff2b2b" opacity=".18"/>
+      </g>
+      <circle cx="100" cy="100" r="7" fill="#ff2b2b"/>
+    </svg>
+  </div>
+  <div id="togo" aria-live="polite">
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 44s14-13.5 14-24a14 14 0 0 0-28 0c0 10.5 14 24 14 24z"/><circle cx="24" cy="20" r="5"/></svg>
+    <div><p id="dist">—</p><p id="walk">to Don's</p></div>
+  </div>
+  <div class="links">
+    <a id="apple" href="https://maps.apple.com/?daddr=39.7258002,-104.9781849" target="_blank" rel="noopener">Apple Maps</a>
+    <a id="gmaps" href="https://www.google.com/maps/dir/?api=1&destination=39.7258002,-104.9781849" target="_blank" rel="noopener">Google Maps</a>
+  </div>
+  <p id="gps"></p>
+</main>
+
+<script>
+{
+const DONS = { lat: 39.7258002, lng: -104.9781849, to: "to Don's", here: "You’re at Don’s" };   // Don's Club Tavern, 723 E 6th Ave, Denver CO
+const $ = id => document.getElementById(id);
+const rad = d => d*Math.PI/180, deg = r => r*180/Math.PI;
+
+$('ticks').innerHTML = Array.from({length:72},(_,i)=>{
+  const a = i*5, long = a%30===0, r1 = long?80:85;
+  return `<line x1="100" y1="${100-r1}" x2="100" y2="10" stroke="${long?'#b81d1d':'#3d0b0b'}" stroke-width="${long?2:1.5}" transform="rotate(${a} 100 100)"/>`;
+}).join('');
+
+const state = { me:null, acc:null, fixAt:0, heading:null, watch:null, started:false };
+
+function haversine(a,b){
+  const R = 6371000, dLat = rad(b.lat-a.lat), dLng = rad(b.lng-a.lng);
+  const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+// Great-circle starting direction: correct from anywhere on Earth (the shortest route over the globe).
+function bearing(a,b){
+  const y = Math.sin(rad(b.lng-a.lng))*Math.cos(rad(b.lat));
+  const x = Math.cos(rad(a.lat))*Math.sin(rad(b.lat)) - Math.sin(rad(a.lat))*Math.cos(rad(b.lat))*Math.cos(rad(b.lng-a.lng));
+  return (deg(Math.atan2(y,x))+360)%360;
+}
+function fmtDist(m){
+  const mi = m/1609.344;
+  if (mi < 0.1) return `${Math.round(m*3.281)} ft`;
+  if (mi < 10) return `${mi.toFixed(1)} mi`;
+  return `${Math.round(mi).toLocaleString()} mi`;
+}
+const setStatus = t => { $('status').textContent = t; };
+
+// ---- Location ----
+function startWatch(){
+  if (state.watch != null) return;
+  if (!navigator.geolocation) return setStatus('This browser has no location access.');
+  state.watch = navigator.geolocation.watchPosition(p => {
+    const acc = p.coords.accuracy, now = Date.now();
+    if (state.me && acc > Math.max(60, state.acc*3) && now - state.fixAt < 15000) return;   // skip a rough reading after a good one
+    state.me = { lat:p.coords.latitude, lng:p.coords.longitude }; state.acc = acc; state.fixAt = now;
+    render();
+  }, e => setStatus(e.code===1 ? 'Location is blocked. Allow it in Settings › Privacy › Location Services › Safari Websites.' : 'Could not get your location.'),
+  { enableHighAccuracy:true, maximumAge:0, timeout:20000 });
+}
+function render(){
+  if (!state.me) return;
+  $('dial').classList.remove('idle');
+  const m = haversine(state.me, DONS), mi = m/1609.344;
+  $('dist').textContent = fmtDist(m);
+  $('walk').textContent = m < 25 ? DONS.here : mi <= 3 ? `${DONS.to} · about ${Math.max(1, Math.round(m/80))} min walk` : DONS.to;
+  $('gps').textContent = `GPS ±${Math.round(state.acc)} m`;
+  hint();
+}
+function hint(){
+  if (!state.me) return;
+  setStatus(state.heading == null ? 'No compass yet — arrow is relative to north (top).' : 'Follow the arrow.');
+}
+
+// ---- Compass ----
+function onOrient(e){
+  let h = null;
+  if (typeof e.webkitCompassHeading === 'number' && e.webkitCompassHeading >= 0) h = e.webkitCompassHeading;  // iOS
+  else if (e.absolute && typeof e.alpha === 'number') h = (360 - e.alpha) % 360;                             // Android
+  if (h == null) return;
+  const so = (screen.orientation?.angle ?? window.orientation ?? 0), first = state.heading == null;
+  state.heading = (h + so + 360) % 360;
+  if (first) hint();
+}
+async function enableCompass(){
+  const DOE = window.DeviceOrientationEvent;
+  if (DOE && typeof DOE.requestPermission === 'function') {
+    try { if (await DOE.requestPermission() !== 'granted') return hint(); }
+    catch { return; }
+  }
+  if ('ondeviceorientationabsolute' in window) addEventListener('deviceorientationabsolute', onOrient);
+  addEventListener('deviceorientation', onOrient);
+}
+
+// Needle eases toward the sensor reading every frame (~0.2 s smoothing), always the short way round.
+const disp = { rose:0, arrow:0 };
+let lastT = 0;
+function step(key, target, k){
+  const d = ((target - disp[key]) % 360 + 540) % 360 - 180;
+  if (Math.abs(d) < 0.3) return;
+  disp[key] += d * k;
+  $(key).style.transform = `rotate(${disp[key].toFixed(2)}deg)`;
+}
+function frame(t){
+  const dt = Math.min(0.1, (t - (lastT || t)) / 1000); lastT = t;
+  if (state.me) {
+    const h = state.heading ?? 0, k = 1 - Math.exp(-dt / 0.2);
+    step('rose', -h, k);
+    step('arrow', bearing(state.me, DONS) - h, k);
+  }
+  requestAnimationFrame(frame);
+}
+
+$('go').onclick = () => {
+  if (state.started) return;
+  state.started = true;
+  $('go').classList.add('hidden');
+  setStatus('Finding you…');
+  enableCompass();      // must run inside the tap for iOS permission
+  startWatch();
+  requestAnimationFrame(frame);
+};
+}
+</script>
+</body>
+</html>
